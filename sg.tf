@@ -1,0 +1,58 @@
+// Security group 1
+resource "aws_security_group" "alb_sg" {
+  name        = "alb-sg"
+  description = "Security group with TCP ports 80 open"
+  vpc_id      = aws_vpc.vpc1.id
+
+  # HTTP access (port 80)
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "Allow HTTP access"
+  }
+
+  # Allow all outbound traffic
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "Allow all outbound traffic"
+  }
+
+  tags = {
+    Name = "alb-sg"
+  }
+}
+
+// Security group 2
+resource "aws_security_group" "web_sg" {
+  name        = "web-sg"
+  description = "Security group with TCP ports 80 open"
+  vpc_id      = aws_vpc.vpc1.id
+
+  # HTTP access (port 80)
+  ingress {
+    from_port = 80
+    to_port   = 80
+    protocol  = "tcp"
+    // cidr_blocks = ["0.0.0.0/0"]
+    description     = "Allow HTTP access"
+    security_groups = [aws_security_group.alb_sg.id]
+  }
+
+  # Allow all outbound traffic
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "Allow all outbound traffic"
+  }
+
+  tags = {
+    Name = "web-sg"
+  }
+}
